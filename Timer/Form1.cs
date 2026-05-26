@@ -14,12 +14,8 @@ namespace Timer
         {
             InitializeComponent();
 
-
-
-            // Initialize the TextBox
             txtSessionTime.Text = "00:00:00";
 
-            // Load saved time from the file (if it exists)
             LoadSavedTime();
         }
 
@@ -27,18 +23,22 @@ namespace Timer
         {
             if (File.Exists(filePath))
             {
-                string savedTimeStr = File.ReadAllText(filePath);
-                if (TimeSpan.TryParse(savedTimeStr, out TimeSpan savedTime))
+                string[] savedTimes = File.ReadAllLines(filePath);
+                totalSavedTime = TimeSpan.Zero;
+
+                foreach (string timeStr in savedTimes)
                 {
-                    totalSavedTime = savedTime;
-                    // Update the TextBox with the saved time
-                    txtSavedTime.Text = savedTime.ToString(@"hh\:mm\:ss");
+                    if (TimeSpan.TryParse(timeStr, out TimeSpan savedTime))
+                    {
+                        totalSavedTime = totalSavedTime.Add(savedTime);
+                    }
                 }
+
+                txtSavedTime.Text = totalSavedTime.ToString(@"hh\:mm\:ss");     // Update the TextBox with the total saved time
             }
             else
             {
-                // If the file doesn't exist, clear the TextBox
-                txtSavedTime.Text = "00:00:00";
+                txtSavedTime.Text = "00:00:00";     // If the file doesn't exist, clear the TextBox
             }
         }
 
@@ -63,18 +63,17 @@ namespace Timer
 
         private void btnSave_Click_2(object sender, EventArgs e)
         {
-            // Add the current session time to the total saved time
-            totalSavedTime = totalSavedTime.Add(sessionStopwatch.Elapsed);
+            
+            TimeSpan currentSessionTime = sessionStopwatch.Elapsed;         // Add the current session time to the total saved time
+            totalSavedTime = totalSavedTime.Add(currentSessionTime);
 
-            // Save the total time to the file
-            File.WriteAllText(filePath, totalSavedTime.ToString());
+            
+            File.AppendAllText(filePath, currentSessionTime.ToString(@"hh\:mm\:ss") + Environment.NewLine);     // Append the current session time to the file
 
-            // Reset the stopwatch for the next session
-            sessionStopwatch.Reset();
+            sessionStopwatch.Reset();                                       // Reset the stopwatch for the next session
             txtSessionTime.Text = "00:00:00";
 
-            // Update the saved time TextBox to show the new total
-            txtSavedTime.Text = totalSavedTime.ToString(@"hh\:mm\:ss");
+            txtSavedTime.Text = totalSavedTime.ToString(@"hh\:mm\:ss");     // Update the saved time TextBox with the new total
 
         }
 
